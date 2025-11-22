@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Totalschaden-Bericht Generator - Fixzone</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #080809 0%, #020303 100%);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: fit-content;
+        }
+        
+        .card-content {
+            padding: 25px;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: rgb(56, 45, 206);
+        }
+        
+        .btn-secondary {
+            background: #e0e2e1;
+            color: rgb(51, 18, 198);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .preview {
+            background-color: rgb(99, 165, 13);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+        
+        .preview-content {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.8;
+        }
+        
+        .logo-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .logo img {
+            height: 60px;
+            width: auto;
+        }
+        
+        .company-address {
+            font-size: 14px;
+            color: #666;
+            text-align: right;
+        }
+        
+        .preview-title {
+            text-align: center;
+            margin: 25px 0;
+            font-size: 1.8rem;
+        }
+        
+        .customer-info {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #e7eeee;
+            border-radius: 6px;
+        }
+        
+        .signature {
+            margin-top: 50px;
+            text-align: right;
+        }
+        
+        @media (max-width: 767px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.2rem;
+            }
+            
+            .logo-section {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .company-address {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fixzone Totalschaden-Bericht Generator</h1>
+            <p>Hola</p>
+        </header>
+        
+        <div class="card">
+            <div class="card-content">
+                <h2>Kundendaten</h2>
+                
+                <div class="form-group">
+                    <label for="firstname">Vorname *</label>
+                    <input type="text" id="firstname" name="firstname" placeholder="Vorname" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lastname">Nachname *</label>
+                    <input type="text" id="lastname" name="lastname" placeholder="Nachname" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="street">Strasse / Nr *</label>
+                    <input type="text" id="street" name="street" placeholder="Strasse / Nr" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="zip">PLZ *</label>
+                    <input type="text" id="zip" name="zip" placeholder="PLZ" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="city">Ort *</label>
+                    <input type="text" id="city" name="city" placeholder="Ort" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact">E-Mail / Telefon</label>
+                    <input type="text" id="contact" name="contact" placeholder="E-Mail / Telefon">
+                </div>
+                
+                <h2>Gerätedaten</h2>
+                
+                <div class="form-group">
+                    <label for="brand">Marke / Modell *</label>
+                    <input type="text" id="brand" name="brand" placeholder="Marke / Modell" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="serial">Seriennummer *</label>
+                    <input type="text" id="serial" name="serial" placeholder="Seriennummer" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="imei">IMEI</label>
+                    <input type="text" id="imei" name="imei" placeholder="IMEI">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerName">Kundenname im Bericht</label>
+                    <input type="text" id="customerName" name="customerName" placeholder="Kundenname im Bericht">
+                </div>
+                
+                <div class="form-group">
+                    <label for="gender">Anrede</label>
+                    <select id="gender" name="gender">
+                        <option value="Herr">Herr</option>
+                        <option value="Frau">Frau</option>
+                    </select>
+                </div>
+                
+                <h2>Datum</h2>
+                
+                <div class="form-group">
+                    <label for="date">Datum *</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn-primary" id="updatePreview">Vorschau aktualisieren</button>
+                    <button class="btn-secondary" id="generatePdf">PDF herunterladen</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview">
+            <h2>Vorschau</h2>
+            <div class="preview-content" id="previewContent">
+                <!-- Vorschau wird dynamisch eingefügt -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Formular-Daten
+        const form = {
+            firstname: "",
+            lastname: "",
+            street: "",
+            zip: "",
+            city: "",
+            contact: "",
+            brand: "",
+            serial: "",
+            imei: "",
+            customerName: "",
+            gender: "Herr",
+            date: new Date().toISOString().split('T')[0]
+        };
+        
+        // Initialisierung
+        document.getElementById('date').value = form.date;
+        
+        // Event Listener
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('input', (e) => {
+                form[e.target.name] = e.target.value;
+                updatePreview();
+            });
+        });
+        
+        // Vorschau aktualisieren
+        function updatePreview() {
+            const preview = document.getElementById('previewContent');
+            const formattedDate = form.date ? new Date(form.date).toLocaleDateString('de-DE') : '';
+            
+            preview.innerHTML = `
+                <div class="logo-section">
+                    <div class="logo">
+                        <div style="font-size: 24px; font-weight: 800; font-family: 'Montserrat', sans-serif;">
+                            <span style="color: #12a70a;">Fix</span><span style="color: #000000;">zone</span>
+                        </div>
+                        <div style="font-size: 13px; font-family: 'Montserrat', sans-serif; color: #666; margin-top: 2px;">FAST & FAIR</div>
+                    </div>
+                    <div class="company-address">
+                        Baselstrasse 53<br>
+                        6003 Luzern<br>
+                        info@fixzone.ch<br>
+                        041 240 54 35
+                    </div>
+                </div>
+                
+                <div class="customer-info">
+                    <p><strong>Kunden/in</strong></p>
+                    <p>${form.firstname || '[Vorname]'} ${form.lastname || '[Nachname]'}</p>
+                    <p>${form.street || '[Strasse Nr]'}</p>
+                    <p>${form.zip || '[PLZ]'} ${form.city || '[Ort]'}</p>
+                    <p>${form.contact || '[Email/Telefon]'}</p>
+                </div>
+                
+                <div class="preview-title">Totalschadennachweis</div>
+                
+                <p style="text-align: center; margin-bottom: 30px;"><strong>${formattedDate || '[Datum]'}</strong></p>
+                
+                <p>Sehr geehrte Damen und Herren</p>
+                
+                <p style="margin: 20px 0;">
+                    Hiermit bestätigen wir nach ausgiebiger Kontrolle, dass das 
+                    <strong>${form.brand || '[Marke/Modell]'}</strong>
+                </p>
+                
+                <p style="text-align: center; margin: 20px 0;">
+                    <strong>Serien-Nummer: ${form.serial || '[Seriennummer]'}</strong><br>
+                    <strong>IMEI: ${form.imei || '[IMEI]'}</strong>
+                </p>
+                
+                <p style="margin: 20px 0;">
+                    von ${form.gender} <strong>${form.customerName || (form.firstname + ' ' + form.lastname) || '[Kundenname]'}</strong> 
+                    einen Totalschaden aufweist. Eine Reparatur ist nicht mehr wirtschaftlich.
+                </p>
+                
+                <p style="margin: 20px 0;">
+                    Weitere Fragen beantworten wir selbstverständlich gerne.
+                </p>
+                
+                <div class="signature">
+                    <p>Freundliche Grüsse</p>
+                    <p>Ihr Fixzone Team</p>
+                    <p style="margin-top: 30px;">Virudsan Thankachelvan</p>
+                    <p style="margin-top: 50px; font-size: 0.9rem;">
+                        Fixzone GmbH • Baselstrasse 53 • 6003 Luzern • info@fixzone.ch • 041 240 54 35
+                    </p>
+                </div>
+            `;
+        }
+        
+        // PDF generieren
+        document.getElementById('generatePdf').addEventListener('click', async () => {
+            // Validierung
+            const requiredFields = ['firstname', 'lastname', 'street', 'zip', 'city', 'brand', 'serial', 'date'];
+            let missingFields = [];
+            
+            for (const field of requiredFields) {
+                if (!form[field]) {
+                    missingFields.push(field);
+                }
+            }
+            
+            if (missingFields.length > 0) {
+                alert('Bitte füllen Sie alle mit * markierten Pflichtfelder aus.');
+                return;
+            }
+            
+            // PDF erstellen mit exakten Maßen
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // PDF Layout Einstellungen - Exakte Maße
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            
+            // Margins in mm (Ihre angegebenen Maße)
+            const marginTop = 0.07 * 10; // 0.07cm = 0.7mm
+            const marginBottom = 2.33 * 10; // 2.33cm = 23.3mm
+            const marginLeft = 2.25 * 10; // 2.25cm = 22.5mm
+            const marginRight = 0.25 * 10; // 0.25cm = 2.5mm
+            const footerHeight = 1.98 * 10; // 1.98cm = 19.8mm
+            
+            const formattedDate = form.date ? new Date(form.date).toLocaleDateString('de-DE') : '';
+            
+            // Logo als Text im PDF - Fixzone als ein Wort ohne Abstand
+            doc.setFontSize(30);
+            doc.setFont("helvetica", "bold"); // Use bold for Fixzone
+            // Calculate the width of "Fix" to position "zone" immediately after
+            const fixWidth = doc.getTextWidth('Fix');
+            doc.setTextColor(18, 167, 10); // Grün für "Fix"
+            doc.text('Fix', pageWidth - marginRight - 50, marginTop + 10);
+            doc.setTextColor(0, 0, 0); // Schwarz für "zone"  
+            doc.text('zone', pageWidth - marginRight - 55 + fixWidth - -5, marginTop + 10); // Directly after "Fix"
+
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal"); // Use normal for FAST & FAIR
+            doc.setTextColor(0, 0, 0);
+            doc.text('FAST & FAIR', pageWidth - marginRight - 50, marginTop + 16);
+            
+            // Kundeninformationen - Links ausgerichtet mit linkem Margin
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            let yPosition = marginTop + 40;
+            
+            doc.text('Kunden/in', marginLeft, yPosition);
+            yPosition += 8;
+            doc.text(`${form.firstname} ${form.lastname}`, marginLeft, yPosition);
+            yPosition += 8;
+            doc.text(form.street, marginLeft, yPosition);
+            yPosition += 8;
+            doc.text(`${form.zip} ${form.city}`, marginLeft, yPosition);
+            yPosition += 8;
+            if (form.contact) {
+                doc.text(form.contact, marginLeft, yPosition);
+                yPosition += 8;
+            }
+
+            // Datum - Zentriert
+            doc.setFontSize(12);
+            doc.text(formattedDate, pageWidth / 2, marginTop + 85, { align: 'center' });
+            
+            // Titel
+            doc.setFontSize(18);
+            doc.text('Totalschaden-Bericht', pageWidth / 2, marginTop + 70, { align: 'center' });
+            
+            // Haupttext
+            doc.setFontSize(12);
+            yPosition = marginTop + 105;
+            doc.text('Sehr geehrte Damen und Herren', marginLeft, yPosition);
+            
+            yPosition += 15;
+            const brandText = `Hiermit bestätigen wir nach ausgiebiger Kontrolle, dass das ${form.brand}`;
+            doc.text(brandText, marginLeft, yPosition);
+            
+            // Seriennummer und IMEI - Zentriert
+            yPosition += 25;
+            doc.setFontSize(13);
+            doc.text(`Serien-Nummer: ${form.serial}`, pageWidth / 2, yPosition, { align: 'center' });
+            yPosition += 8;
+            if (form.imei) {
+                doc.text(`IMEI: ${form.imei}`, pageWidth / 2, yPosition, { align: 'center' });
+                yPosition += 8;
+            }
+            
+            // Fortsetzung Text - REDUZIERTER ZEILENABSTAND
+            yPosition += 12; // Reduziert von 15 auf 12
+            const customerName = form.customerName || form.firstname + ' ' + form.lastname;
+            const damageText = `von ${form.gender} ${customerName} einen Totalschaden aufweist. Eine Reparatur ist nicht mehr wirtschaftlich.`;
+            doc.text(damageText, marginLeft, yPosition);
+            
+            // WENIGER ABSTAND ZUM NÄCHSTEN ABSATZ
+            yPosition += 8; // Stark reduziert von 25 auf 8
+            doc.text('Weitere Fragen beantworten wir selbstverständlich gerne.', marginLeft, yPosition);
+            
+            // Unterschrift
+            yPosition += 25;
+            doc.text('Freundliche Grüsse', marginLeft, yPosition);
+            yPosition += 8;
+            doc.text('Ihr Fixzone Team', marginLeft, yPosition);
+            yPosition += 12;
+            doc.text('Virudsan Thankachelvan', marginLeft, yPosition);
+            
+            // Fußzeile - Zentriert am unteren Rand
+            doc.setFontSize(9);
+            const footerText = 'Fixzone GmbH • Baselstrasse 53 • 6003 Luzern • info@fixzone.ch • 041 240 54 35';
+            doc.text(footerText, pageWidth / 2, pageHeight - footerHeight + 5, { align: 'center' });
+            
+            // PDF herunterladen
+            const fileName = `Totalschaden-Bericht-${form.lastname}.pdf`;
+            doc.save(fileName);
+        });
+        
+        // Initiale Vorschau
+        updatePreview();
+    </script>
+</body>
+</html>
